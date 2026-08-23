@@ -25,6 +25,9 @@ A browser-based terminal that responds to everything a child types:
 - **Letters** — type any letter, see it big with its alphabet animal
 - **Numbers** — type a number, see that many emoji. Big numbers (1000+) get a count-up animation
 - **Keyboard smashing** — always fun. Emoji explosions, creatures built from typed letters, rainbow spells
+- **Food game** — type `food`: see a food emoji, name it, and win a fun story about that food
+- **Teddy Bear** — kid-friendly hangman: guess the word before the teddy bear appears
+- **Wizard names** — type `potter` for your wizard name and Hogwarts house
 - **Challenges** — after a few gibberish entries, a picture prompt appears ("what animal is this?") to nudge toward real words
 
 Nothing is ever an error. Every keypress is a win.
@@ -43,6 +46,7 @@ Works on desktop and mobile. Supports light and dark mode (follows system prefer
 - 10 colors with emoji collections
 - Full alphabet with animal associations
 - Number visualization (1-10: emoji rows, 11-999: scaled display, 1000+: count-up animation)
+- 28-food name-that-food game with escalating hints and a silly food story on every win
 - Keyboard smash detection with 5 varied response types
 - Picture challenges that nudge toward real words
 - Jokes, magic words, dance party, rainbow mode

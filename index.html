@@ -307,6 +307,10 @@ const challenges = [
 let teddyGame = null;
 let wizardNameMode = null; // null | { step: 'name' } | { step: 'house', name: string }
 
+// Food naming game — see the emoji, type the food's name!
+let foodGame = null; // { key, misses } | null
+let lastFoodKey = null;
+
 const teddyStages = [
   // 0 wrong — nothing
   '',
@@ -490,6 +494,92 @@ function handleTeddyGuess(letter) {
   renderTeddyState();
 }
 
+const foods = {
+  'pizza':      { emoji: '🍕', aliases: [], hint: "it's round with cheese and tomato on top, and comes in slices!", story: 'Long ago in Italy, a baker put tomato and cheese on flat bread. Everyone took a bite and shouted MAMMA MIA! Pizza has been the king of parties ever since. 👑' },
+  'taco':       { emoji: '🌮', aliases: ['tacos'], hint: "it's a folded shell stuffed with yummy things — crunch!", story: 'In Mexico, a clever cook folded a warm tortilla around beans and cheese. CRUNCH! The taco was born — and it has been doing a happy crunch-dance ever since. 💃' },
+  'hamburger':  { emoji: '🍔', aliases: ['burger','burgers','hamburgers'], hint: "it's a patty stacked inside a soft bun!", story: 'Someone stacked a sizzling patty between two halves of a bun and — BOOM — instant happiness! Some say the hamburger does a little moo when nobody is looking. 🐄' },
+  'hot dog':    { emoji: '🌭', aliases: ['hotdog','hotdogs'], hint: "it's a sausage snuggled in a bun!", story: 'A sausage hopped into a soft bun, put on squiggles of mustard, and yelled LOOK AT ME! Everyone laughed and ate it all up. 🌭' },
+  'donut':      { emoji: '🍩', aliases: ['doughnut','doughnuts','donuts'], hint: "it's a sweet ring with a hole in the middle!", story: 'Legend says a baker\'s dough fell into hot oil — GLUG! Out came a golden ring so tasty that the hole stayed behind just to watch us smile. 🍩' },
+  'ice cream':  { emoji: '🍦', aliases: ['icecream','icecreams'], hint: "it's cold and creamy and melts on your tongue!", story: 'Long ago, people packed cream into snow and stirred until it turned magical. One lick and — BRRRRAINWAVE! Ice cream is winter and summer holding hands. ❄️☀️' },
+  'cake':       { emoji: '🍰', aliases: ['cakes'], hint: "you blow out candles on it at birthdays!", story: 'Cakes started as special treats for kings and queens. Now they show up whenever YOU are the star — candles glowing, everyone singing. Make a wish! 🕯️' },
+  'cookie':     { emoji: '🍪', aliases: ['cookies','biscuit','biscuits'], hint: "it's a flat sweet circle, sometimes with chocolate chips!", story: 'A baker dropped bits of chocolate into dough, and the cookie came out wearing chocolate chips like polka dots. Crunchy little circles of joy! 🍪' },
+  'apple':      { emoji: '🍎', aliases: ['apples'], hint: "it grows on trees and can be red or green!", story: 'An apple once fell from a tree — BONK — onto a scientist\'s head, and that is how we learned about gravity! No wonder apples are the brainiest snack. 🧠' },
+  'banana':     { emoji: '🍌', aliases: ['bananas'], hint: "it's yellow, curved, and monkeys love it!", story: 'Bananas grow upside down, pointing at the sky! Monkeys peel them from the wrong end and giggle the whole time. Potassium power! 🐒' },
+  'strawberry': { emoji: '🍓', aliases: ['strawberries'], hint: "it's red and heart-shaped with tiny seeds outside!", story: 'Strawberries wear their tiny seeds on the OUTSIDE — about 200 of them! They blush so red because they know they are delicious. 🌱' },
+  'watermelon': { emoji: '🍉', aliases: ['watermelons'], hint: "it's huge and green outside, pink and juicy inside!", story: 'Watermelons are 92% water — basically a swimming pool wearing a green jacket! Spit-the-seeds contests were invented the very first summer. 💦' },
+  'grapes':     { emoji: '🍇', aliases: ['grape'], hint: "they're little round fruits growing in bunches!", story: 'Grapes grow in bunches like little families holding hands on a vine. Sunshine turns them sweet — and some grapes become raisins after a long sunbath. ☀️' },
+  'carrot':     { emoji: '🥕', aliases: ['carrots'], hint: "it's a long orange root that bunnies love!", story: 'Carrots are stuffed with sunshine vitamin A — that is why they are orange! Bunnies have been big fans for thousands of years. Hop hop! 🐰' },
+  'corn':       { emoji: '🌽', aliases: ['sweetcorn'], hint: "it's yellow kernels in neat rows on a cob!", story: 'Every corn cob wears its golden kernels in perfect rows — always an even number! A corn plant can grow taller than you in one summer. Little kernels of sunshine! ☀️' },
+  'popcorn':    { emoji: '🍿', aliases: ['pop corn'], hint: "it's corn that goes POP when it gets hot!", story: 'Inside every popcorn kernel hides a tiny drop of water. Heat it up and — POP! — the kernel flips itself inside out and becomes a fluffy little cloud! ☁️' },
+  'pancake':    { emoji: '🥞', aliases: ['pancakes','flapjack','flapjacks'], hint: "it's flat and fluffy with syrup on top!", story: 'Pancakes are the flattest, fluffiest breakfast clouds. Flip them high in the pan — WHEEE — then drizzle syrup down their slopes like a waterfall. 🍁' },
+  'egg':        { emoji: '🍳', aliases: ['eggs'], hint: "it's oval, comes from a chicken, and you can fry it!", story: 'Which came first, the chicken or the egg? The egg wins — eggs existed millions of years before chickens! Even baby dinosaurs hatched from eggs. 🦖' },
+  'cheese':     { emoji: '🧀', aliases: [], hint: "it's made from milk and mice love it!", story: 'Cheese began when milk traveled inside a bag made from a sheep\'s tummy — and arrived transformed! Now there are more than 1,800 kinds of cheese. Say cheese! 📸' },
+  'spaghetti':  { emoji: '🍝', aliases: ['pasta','noodles','noodle','spagetti'], hint: "it's long wiggly noodles with sauce!", story: 'Spaghetti means LITTLE STRINGS in Italian! People twirl it and slurp it so much that slurping became an art form. Twirl, twirl, SLURP! 🌀' },
+  'sushi':      { emoji: '🍣', aliases: [], hint: "it's rice and fish rolled up together!", story: 'Sushi began as a clever way to keep fish fresh using rice. Now it is tiny edible art — little rice pillows in neat jackets. Chopsticks make it extra fun! 🥢' },
+  'fries':      { emoji: '🍟', aliases: ['french fries','chip','chips'], hint: "they're golden crispy potato sticks!", story: 'Fries are potatoes that went for a swim in hot oil and came out crispy and golden! Ketchup is officially their best friend forever. 🍅' },
+  'cupcake':    { emoji: '🧁', aliases: ['cupcakes'], hint: "it's a teeny tiny cake with a frosting hat!", story: 'Cupcakes got their name because people once baked them in cups — even teacups! They are personal-size party cakes wearing frosting hats. Party of one, please! 🎉' },
+  'lollipop':   { emoji: '🍭', aliases: ['lolli','lolly'], hint: "it's shiny candy on a stick!", story: 'Lollipops are candy on a stick, invented so sticky fingers stay clean! The biggest lollipop ever made was heavier than a car. Lick slowly — it lasts forever! 🚗' },
+  'chocolate':  { emoji: '🍫', aliases: [], hint: "it's brown, sweet, and melts in your mouth!", story: 'Chocolate starts as seeds inside pods growing on rainforest trees! Long ago people drank it as a special drink they called food of the gods. Melty magic! 🌳' },
+  'pineapple':  { emoji: '🍍', aliases: [], hint: "it's spiky outside, yellow inside, and wears a crown!", story: 'Pineapples wear a spiky crown and take almost TWO YEARS to grow! One pineapple plant makes just one pineapple at a time. Royal fruit indeed! 👑' },
+  'avocado':    { emoji: '🥑', aliases: ['avocados','avo'], hint: "it's bumpy outside, green inside, with one big pit!", story: 'Avocados are nicknamed ALLIGATOR PEARS — bumpy outside, silky green inside! That big pit in the middle can grow into a whole avocado tree. 🌱' },
+  'bread':      { emoji: '🍞', aliases: ['loaf'], hint: "it's baked in loaves and makes sandwiches!", story: 'People have baked bread for over 14,000 years — older than the pyramids, older than writing! The smell of fresh bread makes every house feel like home. 🏠' },
+};
+
+function pickFoodKey() {
+  const keys = Object.keys(foods);
+  let key = keys[Math.floor(Math.random() * keys.length)];
+  while (keys.length > 1 && key === lastFoodKey) key = keys[Math.floor(Math.random() * keys.length)];
+  lastFoodKey = key;
+  return key;
+}
+
+function startFoodGame() {
+  foodGame = { key: pickFoodKey(), misses: 0 };
+  addOutput('<span class="rainbow giant">FOOD GAME!</span> 🍽️✨', 'celebration');
+  addOutput('look at the food, then type its name!', 'info');
+  addOutput('type <span style="color:var(--purple)">hint</span> anytime, or <span style="color:var(--purple)">quit</span> to exit', 'info');
+  presentFood();
+}
+
+function presentFood() {
+  const f = foods[foodGame.key];
+  addOutput(`<div class="challenge-box"><span class="emoji-big">${f.emoji}</span><br><span style="color:var(--purple)">what food is this?</span></div>`, 'celebration');
+  scrollToBottom();
+}
+
+function handleFoodGuess(text) {
+  const key = foodGame.key;
+  const f = foods[key];
+  const guess = text.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+
+  if ([key, ...(f.aliases || [])].includes(guess)) {
+    // Correct! Story time + emoji explosion of fun
+    gibberishCount = 0;
+    addOutput('<span class="rainbow giant">YES! 🎉</span>', 'celebration');
+    addOutput(`${f.emoji} <span class="giant">${key.toUpperCase()}</span> ${f.emoji}`, 'success');
+    addOutput(`📖 ${f.story}`, 'info');
+    addOutput(`<span class="emoji-flood">${f.emoji}${f.emoji}${randomEmoji(16)}${f.emoji}${f.emoji}</span>`, 'celebration');
+    foodGame = { key: pickFoodKey(), misses: 0 }; // next round!
+    presentFood();
+    return;
+  }
+
+  // Wrong — gentle hint + try again (hints escalate: clue → first/last letter → half the letters)
+  foodGame.misses++;
+  addOutput('❌ oops — try again! you can do it! 💪', 'peach');
+  addOutput(`💡 hint: ${f.hint}`, 'magic');
+  if (foodGame.misses >= 2) {
+    const pattern = key.split('').map((ch, i) => {
+      if (ch === ' ') return ' ';
+      if (i === 0 || i === key.length - 1) return ch.toUpperCase();
+      if (foodGame.misses >= 4 && i % 2 === 0) return ch.toUpperCase();
+      return '_';
+    }).join(' ');
+    addOutput(`🔤 ${pattern} (${key.replace(/ /g, '').length} letters)`, 'teal');
+  }
+  scrollToBottom();
+}
+
 function makeCreature(letters) {
   const chars = letters.slice(0, 12).split('');
   const eyes = ['o','O','@','*','•','°'];
@@ -559,7 +649,8 @@ function isKnownWord(lower) {
     ['help','joke','jokes','funny','dance','party','magic','abracadabra','alakazam','shazam','presto','wizard','spell',
      'rainbow','robot','beep','moon','sun','star','stars','clear','cls','hi','hello','hey',
      'animals','colors','colours','vehicles','cars','trucks','letters','numbers',
-     'ted','teddy','teddy bear','hangman','dunny','potter','harry potter','quit','exit'].includes(lower);
+     'ted','teddy','teddy bear','hangman','dunny','potter','harry potter','quit','exit',
+     'food','foods','food game'].includes(lower);
 }
 
 function isGibberish(text) {
@@ -641,6 +732,22 @@ async function handleCommand(raw) {
     }
     addOutput('🧸 type a single letter to guess, or "quit" to exit!', 'peach');
     renderTeddyState();
+    return;
+  }
+
+  // Food game — intercept answers
+  if (foodGame) {
+    if (lower === 'quit' || lower === 'exit') {
+      addOutput('leaving food game! 👋🍽️', 'info');
+      foodGame = null;
+      gibberishCount = 0;
+      scrollToBottom(); return;
+    }
+    if (lower === 'hint') {
+      addOutput(`💡 hint: ${foods[foodGame.key].hint}`, 'magic');
+      scrollToBottom(); return;
+    }
+    handleFoodGuess(text);
     return;
   }
 
@@ -771,6 +878,7 @@ async function handleCommand(raw) {
     addOutput('🔤 letters: a, b, c...', 'success');
     addOutput('🔢 numbers: 1, 2, 1000...', 'magic');
     addOutput('🧸 teddy bear: guess-the-word game!', 'pink');
+    addOutput('🍕 food: name-that-food game!', 'peach');
     addOutput('⚡ potter: get your wizard name!', 'magic');
     scrollToBottom(); return;
   }
@@ -795,6 +903,7 @@ async function handleCommand(raw) {
 
   if (lower === 'dance' || lower === 'party') { gibberishCount = 0; addOutput('🕺💃🪩🎵🎶🕺💃🪩🎵🎶', 'magic celebration'); scrollToBottom(); return; }
   if (lower === 'teddy bear' || lower === 'teddy' || lower === 'ted' || lower === 'hangman') { gibberishCount = 0; startTeddyBear(); return; }
+  if (lower === 'food' || lower === 'food game' || lower === 'foods') { gibberishCount = 0; startFoodGame(); return; }
   if (lower === 'dunny') { gibberishCount = 0; startTeddyBear(Object.keys(seaCreatures)); return; }
   if (lower === 'rainbow') { gibberishCount = 0; addOutput('<span class="rainbow giant">RAINBOW!</span>', 'celebration'); addOutput('🔴🟠🟡🟢🔵🟣', 'celebration'); scrollToBottom(); return; }
   if (lower === 'robot' || lower === 'beep') { gibberishCount = 0; addOutput('🤖 BEEP BOOP!', 'teal celebration'); addOutput('<pre>  [o_o]\n  /| |\\\n   | |\n  _|_|_</pre>', 'art'); scrollToBottom(); return; }
