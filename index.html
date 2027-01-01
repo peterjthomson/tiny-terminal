@@ -260,7 +260,7 @@
     <div id="goMove"></div>
   </div>
   <p>Find a clear spot away from the screen.<br>Keep hops tiny or step instead.</p>
-  <footer>Esc or Space to finish</footer>
+  <footer>Press any key to finish</footer>
 </dialog>
 
 <script>
@@ -512,12 +512,12 @@ function teddyCategory(word) {
   return { label: 'a word', emoji: '✨' };
 }
 
-function startTeddyBear(pool) {
+function startTeddyBear(pool, heading = 'TEDDY BEAR!') {
   const wordList = pool || teddyWordPool;
   const word = wordList[Math.floor(Math.random() * wordList.length)];
   teddyGame = { word, guessed: new Set(), wrong: 0 };
   const cat = teddyCategory(word);
-  addOutput('<span class="rainbow giant">TEDDY BEAR!</span> 🧸', 'celebration');
+  addOutput(`<span class="rainbow giant">${heading}</span> 🧸`, 'celebration');
   addOutput(`guess one letter at a time — don't let the teddy bear appear!`, 'info');
   addOutput(`hint: it's ${cat.label} with ${word.length} letters! ${cat.emoji}`, 'magic');
   addOutput('type <span style="color:var(--purple)">quit</span> to exit', 'info');
@@ -724,12 +724,17 @@ goDialog.addEventListener('cancel', event => {
   event.preventDefault();
   finishGo();
 });
-goDialog.addEventListener('keydown', event => {
-  if (event.key === ' ') {
-    event.preventDefault();
-    finishGo();
-  }
-});
+// Capture runs before the terminal's Enter handler opens Go.
+let goExitKey = null;
+document.addEventListener('keydown', event => {
+  if (!event.repeat) goExitKey = null;
+  if (!goDialog.open && event.code !== goExitKey) return;
+  event.preventDefault();
+  event.stopPropagation();
+  if (event.repeat) return; // Ignore a held start key or repeats of the exit key.
+  goExitKey = event.code;
+  finishGo();
+}, true);
 
 function pickFoodKey() {
   const keys = Object.keys(foods);
@@ -1114,7 +1119,7 @@ async function handleCommand(raw) {
   if (lower === 'food' || lower === 'food game' || lower === 'foods') { gibberishCount = 0; startFoodGame(); return; }
   if (lower === 'gym') { gibberishCount = 0; showGymChallenge(); return; }
   if (lower === 'go') { gibberishCount = 0; startGo(); return; }
-  if (lower === 'dunny') { gibberishCount = 0; startTeddyBear(Object.keys(seaCreatures)); return; }
+  if (lower === 'dunny') { gibberishCount = 0; startTeddyBear(Object.keys(seaCreatures), 'SEA CREATURES!'); return; }
   if (lower === 'rainbow') { gibberishCount = 0; addOutput('<span class="rainbow giant">RAINBOW!</span>', 'celebration'); addOutput('🔴🟠🟡🟢🔵🟣', 'celebration'); scrollToBottom(); return; }
   if (lower === 'robot' || lower === 'beep') { gibberishCount = 0; addOutput('🤖 BEEP BOOP!', 'teal celebration'); addOutput('<pre>  [o_o]\n  /| |\\\n   | |\n  _|_|_</pre>', 'art'); scrollToBottom(); return; }
   if (lower === 'moon') { gibberishCount = 0; addOutput('<span class="emoji-big">🌙🌜🌛🌝</span>', 'celebration'); scrollToBottom(); return; }
