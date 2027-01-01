@@ -126,6 +126,7 @@
 
   .input-line { display: flex; align-items: flex-start; clear: both; }
   .input-line .prompt { color: var(--prompt); font-weight: bold; }
+  #welcome-hint { margin: 8px 0 24px; font-size: 15px; opacity: 0.72; }
 
   #input {
     background: none;
@@ -162,6 +163,76 @@
     margin: 4px 0 8px;
     display: inline-block;
   }
+
+  #go {
+    margin: auto;
+    width: min(720px, 94vw);
+    max-height: 96dvh;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    border: 2px solid var(--purple);
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 16px 70px #0005;
+  }
+  #go::backdrop { background: #11121bd9; }
+  #go header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--surface);
+    font-size: 20px;
+    color: var(--prompt);
+  }
+  #goFinish {
+    background: var(--text);
+    color: var(--bg);
+    border: 0;
+    border-radius: 8px;
+    font: bold 16px monospace;
+    padding: 0 16px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  #goFinish:focus-visible { outline: 3px solid var(--purple); outline-offset: 3px; }
+  .go-beats { display: flex; gap: 5px; }
+  .go-beats div { width: min(5vw, 28px); height: 8px; background: var(--border); border-radius: 2px; }
+  .go-beats .on { background: var(--teal); }
+  .go-stage {
+    display: grid;
+    place-items: center;
+    gap: min(3vmin, 24px);
+    padding: min(5vmin, 40px) 0;
+    font-weight: bold;
+    line-height: 1;
+  }
+  #goSign {
+    font-size: min(48vw, 30dvh, 200px);
+    width: 1em;
+    height: 1em;
+    color: var(--yellow);
+  }
+  #goSign[data-dir="middle"] {
+    background: radial-gradient(circle closest-side, var(--green) 39%, transparent 40% 79%, var(--green) 80% 99%, transparent 100%);
+  }
+  #goSign[data-dir]:not([data-dir="middle"]) {
+    background: currentColor;
+    clip-path: polygon(50% 0, 100% 50%, 80% 70%, 64% 54%, 64% 100%, 36% 100%, 36% 54%, 20% 70%, 0 50%);
+  }
+  #goSign[data-dir="left"] { transform: rotate(-90deg); color: var(--teal); }
+  #goSign[data-dir="right"] { transform: rotate(90deg); color: var(--pink); }
+  #goSign[data-dir="down"] { transform: rotate(180deg); color: var(--purple); }
+  #goMove { font-size: min(15vw, 13dvh, 100px); }
+  #go p { padding: 0 12px 16px; line-height: 1.45; font-size: clamp(16px, 2.5vw, 20px); }
+  #go footer { background: var(--surface); padding: 12px; }
+  @media (max-height: 480px) {
+    .go-stage { grid-template-columns: 1fr 2fr; gap: 0; padding: 2dvh 0; }
+    #goSign { font-size: min(26vw, 28dvh); }
+    #goMove { font-size: min(10vw, 14dvh); }
+    #go p, #go footer { font-size: 16px; padding: 4px; }
+  }
 </style>
 </head>
 <body>
@@ -178,6 +249,20 @@
 <div class="terminal" id="terminal">
 </div>
 
+<dialog id="go" aria-label="Go dance game">
+  <header>
+    <strong>&gt; go</strong>
+    <div class="go-beats" aria-hidden="true"></div>
+    <button id="goFinish" type="button">■ Finish</button>
+  </header>
+  <div class="go-stage" role="status" aria-atomic="true">
+    <div id="goSign"></div>
+    <div id="goMove"></div>
+  </div>
+  <p>Find a clear spot away from the screen.<br>Keep hops tiny or step instead.</p>
+  <footer>Esc or Space to finish</footer>
+</dialog>
+
 <script>
 (function() {
   const t = document.getElementById('terminal');
@@ -188,7 +273,9 @@
     let row = '';
     for (let i = 0; i < 8; i++) row += emoji[Math.floor(Math.random() * emoji.length)];
     const hello = `<pre style="color:var(--green);font-size:13px;line-height:1.1"> _          _ _       _ \n| |__   ___| | | ___ | |\n| '_ \\ / _ \\ | |/ _ \\| |\n| | | |  __/ | | (_) |_|\n|_| |_|\\___|_|_|\\___/(_)</pre>`;
-    t.innerHTML = hello + `<div class="output emoji-big celebration">${row}</div><div class="output" style="margin-bottom:8px"></div>`;
+    t.innerHTML = hello + `
+      <div class="output emoji-big celebration">${row}</div>
+      <p id="welcome-hint">Type help to see available options or enter any fun word.</p>`;
   };
 })();
 </script>
@@ -310,6 +397,26 @@ let wizardNameMode = null; // null | { step: 'name' } | { step: 'house', name: s
 // Food naming game — see the emoji, type the food's name!
 let foodGame = null; // { key, misses } | null
 let lastFoodKey = null;
+
+const gymMoves = [
+  { level: 4, name: 'Cartwheel' },
+  { level: 4, name: 'One-handed cartwheel' },
+  { level: 4, name: 'Handstand' },
+  { level: 3, name: 'Frog jumps', description: '🐸 Two little hops!' },
+  { level: 3, name: 'Star jumps', description: '⭐ One jump out, one jump in.' },
+  { level: 3, name: 'Gentle burpee', description: 'Squat, hands down, step back, step in, stand up.' },
+  { level: 2, name: 'Penguin march', description: '🐧 Take four tiny steps.' },
+  { level: 2, name: 'Giraffe stretch', description: '🦒 Reach up tall.' },
+  { level: 2, name: 'Bird wings', description: '🐦 Flap twice.' },
+];
+const tinyGymMoves = [
+  { level: 1, name: 'Give a little wave 👋' },
+  { level: 0, name: 'Wiggle one finger ☝️' },
+  { level: 0, name: 'Blink once 👀' },
+];
+let gymMove = null;
+let nextEasyMove = null;
+let gymCueShown = false;
 
 const teddyStages = [
   // 0 wrong — nothing
@@ -525,6 +632,105 @@ const foods = {
   'bread':      { emoji: '🍞', aliases: ['loaf'], hint: "it's baked in loaves and makes sandwiches!", story: 'People have baked bread for over 14,000 years — older than the pyramids, older than writing! The smell of fresh bread makes every house feel like home. 🏠' },
 };
 
+function pickGymMove(pool) {
+  const choices = pool.filter(move => move !== gymMove);
+  return choices[Math.floor(Math.random() * choices.length)];
+}
+
+function showGymChallenge() {
+  gymMove = nextEasyMove || pickGymMove(gymMoves);
+  nextEasyMove = null;
+  addOutput('<span class="rainbow giant">GYM</span> 🤸', 'celebration');
+  if (!gymCueShown) {
+    addOutput('Familiar moves only. Clear space, grown-up watching. Unsure? Skip!', 'info');
+    gymCueShown = true;
+  }
+  addOutput(`<div class="challenge-box">${gymMove.name}</div>`, 'magic');
+  if (gymMove.description) addOutput(gymMove.description);
+  addOutput('Did you do it? <strong>(Y/N)</strong> · quit to stop', 'teal');
+  scrollToBottom();
+}
+
+function handleGymAnswer(answer) {
+  if (answer === 'y' || answer === 'yes') {
+    addOutput('🎉 You did it!', 'success');
+    addOutput('Type <strong>gym</strong> for another move.', 'teal');
+  } else if (answer === 'n' || answer === 'no') {
+    const level = Math.max(0, gymMove.level - 1);
+    nextEasyMove = pickGymMove(gymMoves.concat(tinyGymMoves).filter(move => move.level === level));
+    addOutput('💛 No worries!', 'peach');
+    addOutput(`Type <strong>gym</strong> for ${gymMove.level ? 'an easier' : 'another tiny'} move.`, 'teal');
+  } else if (answer === 'quit' || answer === 'exit') {
+    addOutput('👋 Bye, Gym!', 'info');
+  } else if (isKnownWord(answer) || /^(i am |my name is )/.test(answer)) {
+    if (answer !== 'gym') gymMove = null;
+    return false; // Run the new command normally.
+  } else {
+    addOutput(`${gymMove.name} — type Y, N or quit.`, 'teal');
+    scrollToBottom();
+    return true;
+  }
+  gymMove = null;
+  scrollToBottom();
+  return true;
+}
+
+const goDialog = document.getElementById('go');
+const goSign = document.getElementById('goSign');
+const goMove = document.getElementById('goMove');
+const goBeats = Array.from({ length: 4 }, () => document.createElement('div'));
+goDialog.querySelector('.go-beats').append(...goBeats);
+const goPairs = [
+  [['HOP LEFT', 'left'], ['MIDDLE', 'middle']],
+  [['HOP RIGHT', 'right'], ['MIDDLE', 'middle']],
+  [['JUMP UP', 'up'], ['DIP DOWN', 'down']],
+];
+let goTimer = null;
+
+function startGo() {
+  let beat = -3;
+  let pair;
+  function showBeat() {
+    goBeats.forEach((bar, i) => bar.classList.toggle('on', i === beat % goBeats.length));
+    if (beat < 0) {
+      delete goSign.dataset.dir;
+      goSign.textContent = -beat;
+      goMove.textContent = 'GET READY';
+    } else {
+      // Always finish the return move before choosing another direction.
+      if (beat % 2 === 0) pair = goPairs[Math.floor(Math.random() * goPairs.length)];
+      const [move, direction] = pair[beat % 2];
+      goSign.textContent = '';
+      goSign.dataset.dir = direction;
+      goMove.textContent = move;
+    }
+    goTimer = setTimeout(showBeat, beat < 0 ? 1500 : 2000);
+    beat++;
+  }
+  showBeat();
+  goDialog.showModal();
+}
+
+function finishGo() {
+  clearTimeout(goTimer);
+  goTimer = null;
+  goDialog.close();
+  addOutput('✨ type go to dance again!', 'success');
+  scrollToBottom();
+}
+
+document.getElementById('goFinish').addEventListener('click', finishGo);
+goDialog.addEventListener('cancel', event => {
+  event.preventDefault();
+  finishGo();
+});
+goDialog.addEventListener('keydown', event => {
+  if (event.key === ' ') {
+    event.preventDefault();
+    finishGo();
+  }
+});
+
 function pickFoodKey() {
   const keys = Object.keys(foods);
   let key = keys[Math.floor(Math.random() * keys.length)];
@@ -650,7 +856,7 @@ function isKnownWord(lower) {
      'rainbow','robot','beep','moon','sun','star','stars','clear','cls','hi','hello','hey',
      'animals','colors','colours','vehicles','cars','trucks','letters','numbers',
      'ted','teddy','teddy bear','hangman','dunny','potter','harry potter','quit','exit',
-     'food','foods','food game'].includes(lower);
+     'food','foods','food game','gym','go'].includes(lower);
 }
 
 function isGibberish(text) {
@@ -716,6 +922,8 @@ async function handleCommand(raw) {
   const text = raw.trim();
   const lower = text.toLowerCase();
   addLine('type here&gt;&nbsp;', text);
+
+  if (gymMove && handleGymAnswer(lower)) return;
 
   if (!text) { addOutput('type something! 🎯', 'info'); scrollToBottom(); return; }
 
@@ -872,14 +1080,14 @@ async function handleCommand(raw) {
 
   if (lower === 'help') {
     gibberishCount = 0;
-    addOutput('🐾 animals: cat, dog, shark, dinosaur...', 'teal');
-    addOutput('🚗 vehicles: airplane, truck, rocket...', 'peach');
-    addOutput('🎨 colors: red, blue, green...', 'pink');
-    addOutput('🔤 letters: a, b, c...', 'success');
-    addOutput('🔢 numbers: 1, 2, 1000...', 'magic');
-    addOutput('🧸 teddy bear: guess-the-word game!', 'pink');
-    addOutput('🍕 food: name-that-food game!', 'peach');
-    addOutput('⚡ potter: get your wizard name!', 'magic');
+    addOutput('Type anything for a surprise!');
+    addOutput('<strong>Pick a game!</strong>', 'success');
+    addOutput('🤸 <strong>gym</strong> — Try one move', 'teal');
+    addOutput('🕺 <strong>go</strong> — Follow the arrows', 'magic');
+    addOutput('🧸 <strong>ted</strong> — Guess the word', 'pink');
+    addOutput('🐙 <strong>dunny</strong> — Guess a sea animal', 'info');
+    addOutput('🍕 <strong>food</strong> — Name the food', 'peach');
+    addOutput('⚡ <strong>potter</strong> — Get a wizard name', 'magic');
     scrollToBottom(); return;
   }
 
@@ -904,6 +1112,8 @@ async function handleCommand(raw) {
   if (lower === 'dance' || lower === 'party') { gibberishCount = 0; addOutput('🕺💃🪩🎵🎶🕺💃🪩🎵🎶', 'magic celebration'); scrollToBottom(); return; }
   if (lower === 'teddy bear' || lower === 'teddy' || lower === 'ted' || lower === 'hangman') { gibberishCount = 0; startTeddyBear(); return; }
   if (lower === 'food' || lower === 'food game' || lower === 'foods') { gibberishCount = 0; startFoodGame(); return; }
+  if (lower === 'gym') { gibberishCount = 0; showGymChallenge(); return; }
+  if (lower === 'go') { gibberishCount = 0; startGo(); return; }
   if (lower === 'dunny') { gibberishCount = 0; startTeddyBear(Object.keys(seaCreatures)); return; }
   if (lower === 'rainbow') { gibberishCount = 0; addOutput('<span class="rainbow giant">RAINBOW!</span>', 'celebration'); addOutput('🔴🟠🟡🟢🔵🟣', 'celebration'); scrollToBottom(); return; }
   if (lower === 'robot' || lower === 'beep') { gibberishCount = 0; addOutput('🤖 BEEP BOOP!', 'teal celebration'); addOutput('<pre>  [o_o]\n  /| |\\\n   | |\n  _|_|_</pre>', 'art'); scrollToBottom(); return; }

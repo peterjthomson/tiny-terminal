@@ -2,6 +2,8 @@
 
 A fake terminal where kids can type anything and get fun, safe responses. Single HTML file, no dependencies, runs offline.
 
+**Play Tiny Terminal at [https://ted.emiliathomson.com](https://ted.emiliathomson.com)**
+
 Live: [ https://peterjthomson.github.io/tiny-terminal/]( https://peterjthomson.github.io/tiny-terminal/)
 
 This Fork By: Peter J Thomson
@@ -26,7 +28,9 @@ A browser-based terminal that responds to everything a child types:
 - **Numbers** — type a number, see that many emoji. Big numbers (1000+) get a count-up animation
 - **Keyboard smashing** — always fun. Emoji explosions, creatures built from typed letters, rainbow spells
 - **Food game** — type `food`: see a food emoji, name it, and win a fun story about that food
-- **Teddy Bear** — kid-friendly hangman: guess the word before the teddy bear appears
+- **Gym** — type `gym` for one move. Answer `y` or `yes` to celebrate, or `n` or `no` for an easier move next time. Either answer ends the round. Type `gym` to play again or swap an unanswered move. Type `quit` or `exit` to stop. Stick to familiar moves in a clear space with a grown-up watching.
+- **Go** — type `go` and find a clear spot away from the screen. After the countdown, follow the arrows with tiny hops or steps. Each move lasts two seconds. After a sideways hop, the ⊙ means come back to the middle. Press Escape or Space, or tap **Finish** to stop.
+- **Teddy Bear** — type `ted` to guess a word one letter at a time, or `dunny` for sea creatures only.
 - **Wizard names** — type `potter` for your wizard name and Hogwarts house
 - **Challenges** — after a few gibberish entries, a picture prompt appears ("what animal is this?") to nudge toward real words
 
@@ -34,7 +38,7 @@ Nothing is ever an error. Every keypress is a win.
 
 ## Usage
 
-Open `index.html` in any browser. That's it.
+Open `index.html` in any browser. Type anything for a surprise, or type `help` to see the games.
 
 Works on desktop and mobile. Supports light and dark mode (follows system preference).
 
